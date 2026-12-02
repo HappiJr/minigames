@@ -1,0 +1,83 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-size: 24px;
+}
+
+body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 50px;
+    justify-content: space-evenly;
+    padding: 50px 50px;
+}
+
+div.player {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+}
+
+p.player-name {
+    font-size: 30px;
+}
+
+div.deck {
+    display: flex;
+    gap: 15px;
+}
+
+div.colomn {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+div.colomn div {
+    width: 75px;
+    height: 120px;
+}
+
+div.colomn div div.card { /*this need to take priority over its parent*/
+    background-color: rgb(207, 232, 253);
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    margin: auto;
+}
+
+div.card-piles {
+    background-color: rgb(241, 241, 241);
+    width: 100%;
+    padding: 50px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 20%;
+    border-radius: 50px;
+}
+
+div.show-drawn-card {
+    background-color: rgb(106, 158, 255);
+    width: 75px;
+    height: 120px;
+    border-radius: 15px;
+}
+
+div.draw-pile {
+    background-color: rgb(185, 218, 255);
+    width: 100px;
+    height: 150px;
+    margin-left: 15%;
+    margin-right: 5%;
+    border-radius: 8px;
+}
+
+div.discard-pile {
+    background-color: rgb(194, 228, 236);
+    width: 85px;
+    height: 130px;
+    border-radius: 10px;
+}

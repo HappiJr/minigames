@@ -3,8 +3,170 @@
     <head>
         <meta charset="utf-8">
         <title>Field of Cards!</title>
+        <link rel="stylesheet" href="../../css/multiplayer/field-of-cards.css">
     </head>
     <body>
-        
+        <div class="player one">
+            <p class="player-name">Player 1</p>
+            <div class="deck">
+                <div class="colomn">
+                    <!-- I need two divs for the cards 
+                    (one has the measurements the other the color)
+                    so I can have the visual effect of the rotation
+                    without the layout moving -->
+                    <!-- the child div gets the class because 
+                    its easier to select a parent element in js than
+                    to select a child element -->
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="player two">
+            <p class="player-name">Player 2</p>
+            <div class="deck">
+                <div class="colomn">
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="player three">
+            <p class="player-name">Player 3</p>
+            <div class="deck">
+                <div class="colomn">
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="card-piles">
+            <div class="show-drawn-card"></div>
+            <div class="draw-pile"></div>
+            <div class="discard-pile"></div>
+        </div>
+        <div class="player four">
+            <p class="player-name">Player 4</p>
+            <div class="deck">
+                <div class="colomn">
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="player five">
+            <p class="player-name">Player 5</p>
+            <div class="deck">
+                <div class="colomn">
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="player six">
+            <p class="player-name">Player 6</p>
+            <div class="deck">
+                <div class="colomn">
+                    <div><div class="card one"></div></div>
+                    <div><div class="card two"></div></div>
+                    <div><div class="card three"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card four"></div></div>
+                    <div><div class="card five"></div></div>
+                    <div><div class="card six"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card seven"></div></div>
+                    <div><div class="card eight"></div></div>
+                    <div><div class="card nine"></div></div>
+                </div>
+                <div class="colomn">
+                    <div><div class="card ten"></div></div>
+                    <div><div class="card eleven"></div></div>
+                    <div><div class="card twelve"></div></div>
+                </div>
+            </div>
+        </div>
     </body>
 </html>
