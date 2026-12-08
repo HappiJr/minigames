@@ -5,6 +5,9 @@
     font-size: 24px;
 }
 
+
+/* changes for sidebar */
+
 /* this is a class that is applied to the body when
 the sidebar appears, so the user cant scroll down */
 .no-scroll {
@@ -76,6 +79,10 @@ the sidebar appears, so the user cant scroll down */
     padding-top: 10px;
     cursor: pointer;
 }
+/* end of sidebar */
+
+
+
 
 .table {
     display: flex;
@@ -85,7 +92,7 @@ the sidebar appears, so the user cant scroll down */
     padding: 50px 50px;
 }
 
-div.player {
+.player {
     display: flex;
     flex-direction: column;
     text-align: center;
@@ -96,23 +103,23 @@ p.player-name {
     font-size: 30px;
 }
 
-div.deck {
+.deck {
     display: flex;
     gap: 15px;
 }
 
-div.colomn {
+.colomn {
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-div.colomn div {
+.colomn div {
     width: 75px;
     height: 120px;
 }
 
-div.colomn div div.card { /*this need to take priority over its parent*/
+.colomn div div.card { /*this needs to take priority over its parent*/
     background-color: rgb(207, 232, 253);
     width: 100%;
     height: 100%;
@@ -121,25 +128,39 @@ div.colomn div div.card { /*this need to take priority over its parent*/
     pointer-events: none;
 }
 
-div.card-piles {
+.middle {
     background-color: rgb(241, 241, 241);
     width: 100%;
-    padding: 50px 20px;
+    padding: 40px 20px 50px;
+    margin: 0 20%;
+    border-radius: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+button.open-sidebar {
+    margin: auto;
+    border: 2px solid grey;
+    border-radius: 5px;
+    padding: 0 10px;
+    font-size: 30px;
+}
+
+.card-piles {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0 20%;
-    border-radius: 50px;
 }
 
-div.show-drawn-card {
+.show-drawn-card {
     background-color: rgb(106, 158, 255);
     width: 75px;
     height: 120px;
     border-radius: 15px;
 }
 
-div.draw-pile {
+.draw-pile {
     background-color: rgb(185, 218, 255);
     width: 100px;
     height: 150px;
@@ -148,7 +169,7 @@ div.draw-pile {
     border-radius: 8px;
 }
 
-div.discard-pile {
+.discard-pile {
     background-color: rgb(194, 228, 236);
     width: 85px;
     height: 130px;
