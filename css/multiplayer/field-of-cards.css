@@ -5,7 +5,79 @@
     font-size: 24px;
 }
 
-body {
+/* this is a class that is applied to the body when
+the sidebar appears, so the user cant scroll down */
+.no-scroll {
+    overflow: hidden;
+}
+
+.sidebar {
+    /* when the sidebar appears, it's width will be 40% */
+    width: 0%; 
+    height: 100%;
+    position: absolute;
+    overflow: hidden;
+    display: flex;
+}
+
+.sidebar h2 {
+    font-size: 36px;
+}
+
+.sidebar .content {
+    width: 90%;
+    padding: 40px 5%;
+    text-align: center;
+    background-color: rgb(221, 221, 221);
+}
+
+.name-list {
+    margin-top: 30px;
+}
+
+.name-list div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding: 0 2%;
+}
+
+.name-list div input {
+    width: 70%;
+    height: 40px;
+    background-color: white;
+    border: 2px solid grey;
+    border-radius: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+
+.score {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+
+.sidebar .content button {
+    background-color: rgb(243, 213, 252);
+    margin: 20px 0;
+    border: 2px solid black;
+    border-radius: 20px;
+    width: 80%;
+    padding: 5px;
+}
+
+.sidebar .edge {
+    float: right;
+    height: 5%;
+    width: 20%;
+    text-align: center;
+    padding-top: 10px;
+    cursor: pointer;
+}
+
+.table {
     display: flex;
     flex-wrap: wrap;
     gap: 50px;
@@ -46,6 +118,7 @@ div.colomn div div.card { /*this need to take priority over its parent*/
     height: 100%;
     border-radius: 15px;
     margin: auto;
+    pointer-events: none;
 }
 
 div.card-piles {
