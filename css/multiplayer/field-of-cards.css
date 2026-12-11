@@ -21,6 +21,7 @@ the sidebar appears, so the user cant scroll down */
     position: absolute;
     overflow: hidden;
     display: flex;
+    transition: width 1s;
 }
 
 .sidebar h2 {
