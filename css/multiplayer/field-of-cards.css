@@ -24,8 +24,19 @@ the sidebar appears, so the user cant scroll down */
     transition: width 1s;
 }
 
+.sidebar h1 {
+    font-size: 46px;
+}
+
+.sidebar .line {
+    height: 2px;
+    width: 80%;
+    background-color: black;
+    margin: 5px auto 15px;
+}
+
 .sidebar h2 {
-    font-size: 36px;
+    font-size: 30px;
 }
 
 .sidebar .content {
