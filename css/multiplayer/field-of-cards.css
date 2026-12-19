@@ -138,6 +138,8 @@ p.player-name {
     border-radius: 15px;
     margin: auto;
     pointer-events: none;
+    transition: width 1s;
+    overflow: hidden;
 }
 
 .middle {

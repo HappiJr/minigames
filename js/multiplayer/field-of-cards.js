@@ -1,14 +1,22 @@
 //colors:
+//Have to be rgb instead of rgba, so I can check for them in if statements!!!
 const playerNameTitleInactive = "black";
-const playerNameTitleActive = "rgb(63, 143, 73)";
+const playerNameTitleActive = "rgb(118, 63, 143)";
 const cardBackInactive = "rgb(207, 232, 253)";
-const cardBackActive = "rgb(198, 245, 204)";
+const cardBackActive = "rgb(228, 198, 245)";
+const cardFrontDarkBlue = "rgb(167, 171, 230)";
+const cardFrontLightBlue = "rgb(202, 241, 253)";
+const cardFrontGreen = "rgb(198, 245, 204)";
+const cardFrontYellow = "rgb(244, 245, 198)";
+const cardFrontRed = "rgb(245, 209, 198)";
 
 
 //game relevant variables:
 let playersPresentArray = []; //array fillled with booleans that show whether the corresponding player is present or not
 let cardsofAllDecks = []; //two dimensional array that stores all the card divs for each deck
 let whoseTurn = 0; //saves the number of the player whose currently playing
+let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10 , 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
+
 
 //fill cardsOfAllDecks
 //this div is two dimensional (first dimension is for each deck, second dimension is for each card)
@@ -96,6 +104,8 @@ function startGame() {
         } //if-else nameInput empty
     } //for all nameInputs
 
+    addEventListenersForAllCards();
+
     //set whoseTurn to last player so the next round starts for the first player
     whoseTurn = playersPresentArray.length - 1;
 
@@ -144,3 +154,70 @@ function switchColorOfAllCardsInDeck(deckIndex, color) {
         cardsofAllDecks[deckIndex][i].style.backgroundColor = color;
     } //for all cards in deck
 } //switchColorOfAllCardsInDeck
+
+function addEventListenersForAllCards() {
+    for (let i = 0; i < cardsofAllDecks.length; i++) {
+        for (let j = 0; j < cardsofAllDecks[i].length; j++) {
+            //when the user clicks on the cards, it clicks on the parent element
+            //so add an eventlistener to the parent and from there, select the child
+            cardsofAllDecks[i][j].parentElement.addEventListener("click", (event) => {
+                let cardDiv = event.target.children[0];
+                //only react if the card belongs to the player currently playing
+                if (cardDiv.style.backgroundColor == cardBackActive) {
+                    turnCard(cardDiv);
+                } //if the card is active
+            });
+        } //second for
+    } //first for
+} //addEventListenersForAllCards
+
+function turnCard(card) {
+    let number = findNumberForCardTurn();
+    
+    //make the card thin (makes it look like its being turned)
+    card.style.width = "10%";
+    //it needs to wait for a few seconds
+    setTimeout(showTheOtherSide, 1000);
+
+    function showTheOtherSide() {
+        //change the color, depending on the type
+        if (number < 0) {card.style.backgroundColor = cardFrontDarkBlue}
+        if (number == 0) {card.style.backgroundColor = cardFrontLightBlue}
+        if (number >= 1 && number <= 4) {card.style.backgroundColor = cardFrontGreen}
+        if (number >= 5 && number <= 8) {card.style.backgroundColor = cardFrontYellow}
+        if (number > 8) {card.style.backgroundColor = cardFrontRed}
+        //write down the number
+        card.innerHTML = `${number}`
+        //expand the card
+        card.style.width = "100%";
+    }
+} //turnCard
+
+function findNumberForCardTurn() {
+    //count how many cards are in the drawing pile
+    let cardsInDrawingPileCounter = 0;
+    for (let i = 0; i < cardsInDrawingPile.length; i++) {
+        cardsInDrawingPileCounter += cardsInDrawingPile[i];
+    } //for
+
+    //choose a random number that chooses one of all the cards in the drawing pile
+    let randomNumber = Math.floor(Math.random() * cardsInDrawingPileCounter + 1) //range from 1 to amountOfCardsInDrawingPile
+    
+    //find the position in cardsInDrawingPile that the type of card belonging to the random number would have
+    let positionInArray = null;
+    for (let i = 0; i < cardsInDrawingPile.length; i++) { //go through all positions in cardsInDrawingPile
+        if (randomNumber > cardsInDrawingPile[i]) { //if the random number is larger than the amount of cards in this position
+            randomNumber -= cardsInDrawingPile[i]; //subtract the amout of cards from the randomNumber and keep looking
+        } else { //if the randomNumber ends with this position (randomNumber belongs to this position)
+            if (positionInArray == null) { //if positionInArray hasnt been found yet (because the for keeps going even after you found the position)
+                positionInArray = i; //set positionInArray to the position you are currently in
+            } //if
+        } //if-else
+    } //for
+
+    //remove the picked card from the drawing pile
+    cardsInDrawingPile[positionInArray]--;
+
+    //return the number belonging to this array-position
+    return (positionInArray - 2);
+} //findNumberForCardTurn
