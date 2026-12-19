@@ -14,9 +14,9 @@ const cardFrontRed = "rgb(245, 209, 198)";
 //game relevant variables:
 let playersPresentArray = []; //array fillled with booleans that show whether the corresponding player is present or not
 let cardsofAllDecks = []; //two dimensional array that stores all the card divs for each deck
-let whoseTurn = 0; //saves the number of the player whose currently playing
+let whoseTurn; //saves the number of the player whose currently playing
 let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10 , 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
-
+let RoundCounter;
 
 //fill cardsOfAllDecks
 //this div is two dimensional (first dimension is for each deck, second dimension is for each card)
@@ -91,6 +91,7 @@ function startGame() {
     submitNamesButton.disabled = true;
     submitNamesButton.innerHTML = "Thank you";
     openSidebarButton.innerHTML = "open sidebar";
+    document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = "Round: 0";
 
     //delete unused player decks and change titles
     for (let i = 0; i < nameInputsArray.length; i++) {
@@ -106,6 +107,9 @@ function startGame() {
 
     addEventListenersForAllCards();
 
+    //set RoundCounter to -1 so it starts with 0
+    RoundCounter = -1;
+
     //set whoseTurn to last player so the next round starts for the first player
     whoseTurn = playersPresentArray.length - 1;
 
@@ -113,6 +117,9 @@ function startGame() {
 } //startGame
 
 function startRound() {
+    RoundCounter++;
+    document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${RoundCounter}`;
+    
     startTurn();
 } //startRound
 
