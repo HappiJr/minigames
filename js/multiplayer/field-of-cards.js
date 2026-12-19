@@ -103,6 +103,10 @@ function startGame() {
 } //startGame
 
 function startRound() {
+    startTurn();
+} //startRound
+
+function startTurn() {
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
     switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive);
@@ -112,8 +116,8 @@ function startRound() {
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
     switchColorOfAllCardsInDeck(whoseTurn, cardBackActive);
 
-    //--- save important variables 
-} //startRound
+    //--- save important variables
+} //startTurn
 
 
 
