@@ -74,6 +74,10 @@ the sidebar appears, so the user cant scroll down */
     pointer-events: none;
 }
 
+.sidebar p {
+    font-size: 20px;
+}
+
 .sidebar .content button {
     background-color: rgb(243, 213, 252);
     margin: 20px 0;
