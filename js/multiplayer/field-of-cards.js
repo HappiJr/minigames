@@ -105,6 +105,12 @@ function startGame() {
         } //if-else nameInput empty
     } //for all nameInputs
 
+    //js cannot read the backgroundColor if it was asigned through css
+    //so color all the cards in the default color
+    for (let i = 0; i < playersPresentArray.length; i++) {
+        switchColorOfAllCardsInDeck(i, false, cardBackInactive);
+    } //for
+
     addEventListenersForAllCards();
 
     //set RoundCounter to -1 so it starts with 0
@@ -126,12 +132,12 @@ function startRound() {
 function startTurn() {
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
-    switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive);
+    switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)
  
     //switch turn to next present player
     whoseTurn = findPlayerForNextTurn();
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
-    switchColorOfAllCardsInDeck(whoseTurn, cardBackActive);
+    switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
 
     //--- save important variables
 } //startTurn
@@ -156,9 +162,12 @@ function findPlayerForNextTurn() { //look for the next present player and return
     } //for
 } //findPlayerForNextTurn
 
-function switchColorOfAllCardsInDeck(deckIndex, color) {
+function switchColorOfAllCardsInDeck(deckIndex, initialColor, newColor) { 
+    //switches the color of all card in the deck, that currently have a certain color
     for (let i = 0; i < cardsofAllDecks[deckIndex].length; i++) {
-        cardsofAllDecks[deckIndex][i].style.backgroundColor = color;
+        if (cardsofAllDecks[deckIndex][i].style.backgroundColor == initialColor) {
+            cardsofAllDecks[deckIndex][i].style.backgroundColor = newColor;
+        } //if
     } //for all cards in deck
 } //switchColorOfAllCardsInDeck
 
