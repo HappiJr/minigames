@@ -1,7 +1,7 @@
 //colors:
 //Have to be rgb instead of rgba, so I can check for them in if statements!!!
 const playerNameTitleInactive = "black";
-const playerNameTitleActive = "rgb(118, 63, 143)";
+const playerNameTitleActive = "rgb(173, 90, 173)";
 const cardBackInactive = "rgb(207, 232, 253)";
 const cardBackActive = "rgb(228, 198, 245)";
 const cardFrontDarkBlue = "rgb(167, 171, 230)";
@@ -13,10 +13,14 @@ const cardFrontRed = "rgb(245, 209, 198)";
 
 //game relevant variables:
 let playersPresentArray = []; //array fillled with booleans that show whether the corresponding player is present or not
+let playersPresentCounter;
 let cardsofAllDecks = []; //two dimensional array that stores all the card divs for each deck
 let whoseTurn; //saves the number of the player whose currently playing
 let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10 , 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
-let RoundCounter;
+let roundCounter; 
+let initialTurns = true; //a boolean that tells you if players are still doing their inital turns (where they have to turn two cards)
+let moveInProgress; //contains a string that lets me check what action the user is corrently doing
+
 
 //fill cardsOfAllDecks
 //this div is two dimensional (first dimension is for each deck, second dimension is for each card)
@@ -62,7 +66,7 @@ function submitNames() {
     playersPresentArray = [];
 
     //check what players are present and how many
-    let playersPresentCounter = 0;
+    playersPresentCounter = 0;
     for (let i = 0; i < nameInputsArray.length; i++) {
         if (nameInputsArray[i].value == "") { //if nameInput empty (no player present)
             playersPresentArray.push(false);
@@ -113,8 +117,8 @@ function startGame() {
 
     addEventListenersForAllCards();
 
-    //set RoundCounter to -1 so it starts with 0
-    RoundCounter = -1;
+    //set roundCounter to 0 so it starts with 1
+    roundCounter = 0;
 
     //set whoseTurn to last player so the next round starts for the first player
     whoseTurn = playersPresentArray.length - 1;
@@ -123,8 +127,9 @@ function startGame() {
 } //startGame
 
 function startRound() {
-    RoundCounter++;
-    document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${RoundCounter}`;
+    roundCounter++;
+    document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${roundCounter}`;
+    initialTurns = true;
     
     startTurn();
 } //startRound
@@ -132,12 +137,15 @@ function startRound() {
 function startTurn() {
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
-    switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)
+    if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)}
  
     //switch turn to next present player
     whoseTurn = findPlayerForNextTurn();
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
-    switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
+    if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive)}
+
+    //reset moveInProgress
+    if (initialTurns) {moveInProgress = "pickFirstCard"}
 
     //--- save important variables
 } //startTurn
@@ -180,7 +188,21 @@ function addEventListenersForAllCards() {
                 let cardDiv = event.target.children[0];
                 //only react if the card belongs to the player currently playing
                 if (cardDiv.style.backgroundColor == cardBackActive) {
-                    turnCard(cardDiv);
+                    if (initialTurns) { //if were in the initial round
+                        turnCard(cardDiv);
+                        if (moveInProgress == "pickFirstCard") {
+                            moveInProgress = "pickSecondCard";
+                        } else if (moveInProgress == "pickSecondCard") {
+                            if (whoseTurn == playersPresentCounter-1) {
+                                initialTurns = false;
+                                //switch the color of the player at turn (cause it wont be done in the next startTurn)
+                                //the () => myFunction(argument) syntax allows you to pass an argument to a callback (a function in a function argument)
+                                //if you just write myFunction(argument) as an argument of a function, myFunction will execute immediately
+                                setTimeout(() => switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive), 2000);
+                            } //if last player is at turn
+                            setTimeout(startTurn, 2200);
+                        } //if-else moveInProgress
+                    } //if round 0
                 } //if the card is active
             });
         } //second for
@@ -206,7 +228,7 @@ function turnCard(card) {
         card.innerHTML = `${number}`
         //expand the card
         card.style.width = "100%";
-    }
+    } //showTheOtherSide
 } //turnCard
 
 function findNumberForCardTurn() {
