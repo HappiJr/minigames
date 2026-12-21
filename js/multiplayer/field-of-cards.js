@@ -193,7 +193,7 @@ function addEventListenersForAllCards() {
                         if (moveInProgress == "pickFirstCard") {
                             moveInProgress = "pickSecondCard";
                         } else if (moveInProgress == "pickSecondCard") {
-                            if (whoseTurn == playersPresentCounter-1) {
+                            if (whoseTurn > findPlayerForNextTurn()) {
                                 initialTurns = false;
                                 //switch the color of the player at turn (cause it wont be done in the next startTurn)
                                 //the () => myFunction(argument) syntax allows you to pass an argument to a callback (a function in a function argument)
