@@ -16,10 +16,11 @@ let playersPresentArray = []; //array fillled with booleans that show whether th
 let playersPresentCounter;
 let cardsOfAllDecks = []; //two dimensional array that stores all the card divs for each deck
 let whoseTurn; //saves the number of the player whose currently playing
-let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10 , 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
+let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
 let roundCounter; 
 let initialTurns = true; //a boolean that tells you if players are still doing their inital turns (where they have to turn two cards)
 let moveInProgress; //contains a string that lets me check what action the user is corrently doing
+let cardsInDiscardPile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; //works like cardsInDrawingPile
 
 
 //fill cardsOfAllDecks
@@ -32,13 +33,17 @@ for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
 } //for every div with class "player"
 
 
+//needed html-elements:
+const sidebarDiv = document.getElementsByClassName("sidebar")[0];
+const openSidebarButton = document.getElementsByClassName("open-sidebar")[0];
+const closeSidebarDiv = document.getElementsByClassName("edge")[0]
+const submitNamesButton = document.getElementsByClassName("submit-names")[0];
+const nameInputsArray = document.getElementsByClassName("name-input");
+const discardPileDiv = document.getElementsByClassName("discard-pile")[0];
+
 
 
 //opening and closing sidebar:
-const sidebarDiv = document.getElementsByClassName("sidebar")[0];
-const openSidebarButton = document.getElementsByClassName("open-sidebar")[0];
-const closeSidebarDiv = document.getElementsByClassName("edge")[0];
-
 openSidebarButton.addEventListener("click", openSidebar);
 closeSidebarDiv.addEventListener("click", closeSidebar);
 
@@ -56,9 +61,6 @@ function closeSidebar() {
 
 
 //submitting names:
-const submitNamesButton = document.getElementsByClassName("submit-names")[0];
-const nameInputsArray = document.getElementsByClassName("name-input");
-
 submitNamesButton.addEventListener("click", submitNames);
 
 function submitNames() {
@@ -120,16 +122,23 @@ function startGame() {
     //set roundCounter to 0 so it starts with 1
     roundCounter = 0;
 
-    //set whoseTurn to last player so the next round starts for the first player
-    whoseTurn = playersPresentArray.length - 1;
-
     startRound();
 } //startGame
 
 function startRound() {
     roundCounter++;
     document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${roundCounter}`;
+    
+    //--- reset the player decks
+    //--- fill the drawing pile back up
+    //pick a card from the drawing pile to put on the discard pile
+    let numberForDiscardPile = findNumberForCardTurn();
+    putCardOnDiscardPile(numberForDiscardPile);
+    
     initialTurns = true;
+
+    //set whoseTurn to last player so the next round starts for the first player
+    whoseTurn = playersPresentArray.length - 1;
     
     startTurn();
 } //startRound
@@ -289,3 +298,19 @@ function getSumOfAllCardsInDeck(deckIndex) {
 	} //for all cards in this deck
 	return sumCounter;
 } //getSumOfAllCardsInDeck
+
+function putCardOnDiscardPile(number) {
+	//change the color, depending on the type
+    if (number < 0) {discardPileDiv.style.backgroundColor = cardFrontDarkBlue}
+    if (number == 0) {discardPileDiv.style.backgroundColor = cardFrontLightBlue}
+    if (number >= 1 && number <= 4) {discardPileDiv.style.backgroundColor = cardFrontGreen}
+    if (number >= 5 && number <= 8) {discardPileDiv.style.backgroundColor = cardFrontYellow}
+    if (number > 8) {discardPileDiv.style.backgroundColor = cardFrontRed}
+
+    //write down the number
+    discardPileDiv.innerHTML = `${number}`;
+
+    //add the card to the disgard-pile-array
+    cardsInDiscardPile[number+2]++;
+} //putCardOnDiscardPile
+ 
