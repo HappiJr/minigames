@@ -14,7 +14,7 @@ const cardFrontRed = "rgb(245, 209, 198)";
 //game relevant variables:
 let playersPresentArray = []; //array fillled with booleans that show whether the corresponding player is present or not
 let playersPresentCounter;
-let cardsofAllDecks = []; //two dimensional array that stores all the card divs for each deck
+let cardsOfAllDecks = []; //two dimensional array that stores all the card divs for each deck
 let whoseTurn; //saves the number of the player whose currently playing
 let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10 , 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
 let roundCounter; 
@@ -25,9 +25,9 @@ let moveInProgress; //contains a string that lets me check what action the user 
 //fill cardsOfAllDecks
 //this div is two dimensional (first dimension is for each deck, second dimension is for each card)
 for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
-    cardsofAllDecks.push([]);
+    cardsOfAllDecks.push([]);
     for(let j = 0; j < 12; j++) {
-        cardsofAllDecks[i].push(document.getElementsByClassName("card")[12*i+j])
+        cardsOfAllDecks[i].push(document.getElementsByClassName("card")[12*i+j])
     } //for each cards in the deck
 } //for every div with class "player"
 
@@ -172,19 +172,19 @@ function findPlayerForNextTurn() { //look for the next present player and return
 
 function switchColorOfAllCardsInDeck(deckIndex, initialColor, newColor) { 
     //switches the color of all card in the deck, that currently have a certain color
-    for (let i = 0; i < cardsofAllDecks[deckIndex].length; i++) {
-        if (cardsofAllDecks[deckIndex][i].style.backgroundColor == initialColor) {
-            cardsofAllDecks[deckIndex][i].style.backgroundColor = newColor;
+    for (let i = 0; i < cardsOfAllDecks[deckIndex].length; i++) {
+        if (cardsOfAllDecks[deckIndex][i].style.backgroundColor == initialColor) {
+            cardsOfAllDecks[deckIndex][i].style.backgroundColor = newColor;
         } //if
     } //for all cards in deck
 } //switchColorOfAllCardsInDeck
 
 function addEventListenersForAllCards() {
-    for (let i = 0; i < cardsofAllDecks.length; i++) {
-        for (let j = 0; j < cardsofAllDecks[i].length; j++) {
+    for (let i = 0; i < cardsOfAllDecks.length; i++) {
+        for (let j = 0; j < cardsOfAllDecks[i].length; j++) {
             //when the user clicks on the cards, it clicks on the parent element
             //so add an eventlistener to the parent and from there, select the child
-            cardsofAllDecks[i][j].parentElement.addEventListener("click", (event) => {
+            cardsOfAllDecks[i][j].parentElement.addEventListener("click", (event) => {
                 let cardDiv = event.target.children[0];
                 //only react if the card belongs to the player currently playing
                 if (cardDiv.style.backgroundColor == cardBackActive) {
