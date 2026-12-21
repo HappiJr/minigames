@@ -144,6 +144,13 @@ p.player-name {
     pointer-events: none;
     transition: width 1s;
     overflow: hidden;
+
+    /* style the number displayed on the card */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+    color: black;
 }
 
 .middle {
@@ -176,6 +183,13 @@ button.open-sidebar {
     width: 75px;
     height: 120px;
     border-radius: 15px;
+
+    /* style the number displayed on the card */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+    color: black;
 }
 
 .draw-pile {
@@ -192,4 +206,11 @@ button.open-sidebar {
     width: 85px;
     height: 130px;
     border-radius: 10px;
+
+    /* style the number displayed on the card */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+    color: black;
 }
