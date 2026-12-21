@@ -12,14 +12,14 @@ const cardFrontRed = "rgb(245, 209, 198)";
 
 
 //game relevant variables:
-let playersPresentArray = []; //array fillled with booleans that show whether the corresponding player is present or not
+let playersPresentArray = []; //array filled with booleans that show whether the corresponding player is present or not
 let playersPresentCounter;
 let cardsOfAllDecks = []; //two dimensional array that stores all the card divs for each deck
 let whoseTurn; //saves the number of the player whose currently playing
 let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
 let roundCounter; 
-let initialTurns = true; //a boolean that tells you if players are still doing their inital turns (where they have to turn two cards)
-let moveInProgress; //contains a string that lets me check what action the user is corrently doing
+let initialTurns = true; //a boolean that tells you if players are still doing their initial turns (where they have to turn two cards)
+let moveInProgress; //contains a string that lets me check what action the user is currently doing
 let cardsInDiscardPile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; //works like cardsInDrawingPile
 
 
@@ -111,7 +111,7 @@ function startGame() {
         } //if-else nameInput empty
     } //for all nameInputs
 
-    //js cannot read the backgroundColor if it was asigned through css
+    //js cannot read the backgroundColor if it was assigned through css
     //so color all the cards in the default color
     for (let i = 0; i < playersPresentArray.length; i++) {
         switchColorOfAllCardsInDeck(i, false, cardBackInactive);
@@ -206,7 +206,7 @@ function addEventListenersForAllCards() {
                                 initialTurns = false;
                                 setTimeout(startTurnAlternative, 2000);
 
-                                //this function starts the next Turn for when the inital turns end
+                                //this function starts the next Turn for when the initial turns end
                                 function startTurnAlternative() {
                                     //reset player that was playing last round to normal
                                     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
@@ -276,9 +276,9 @@ function findNumberForCardTurn() {
     let positionInArray = null;
     for (let i = 0; i < cardsInDrawingPile.length; i++) { //go through all positions in cardsInDrawingPile
         if (randomNumber > cardsInDrawingPile[i]) { //if the random number is larger than the amount of cards in this position
-            randomNumber -= cardsInDrawingPile[i]; //subtract the amout of cards from the randomNumber and keep looking
+            randomNumber -= cardsInDrawingPile[i]; //subtract the amount of cards from the randomNumber and keep looking
         } else { //if the randomNumber ends with this position (randomNumber belongs to this position)
-            if (positionInArray == null) { //if positionInArray hasnt been found yet (because the for keeps going even after you found the position)
+            if (positionInArray == null) { //if positionInArray hasn't been found yet (because the for keeps going even after you found the position)
                 positionInArray = i; //set positionInArray to the position you are currently in
             } //if
         } //if-else
@@ -310,7 +310,7 @@ function putCardOnDiscardPile(number) {
     //write down the number
     discardPileDiv.innerHTML = `${number}`;
 
-    //add the card to the disgard-pile-array
+    //add the card to the discard-pile-array
     cardsInDiscardPile[number+2]++;
 } //putCardOnDiscardPile
  
