@@ -195,12 +195,34 @@ function addEventListenersForAllCards() {
                         } else if (moveInProgress == "pickSecondCard") {
                             if (whoseTurn > findPlayerForNextTurn()) {
                                 initialTurns = false;
-                                //switch the color of the player at turn (cause it wont be done in the next startTurn)
-                                //the () => myFunction(argument) syntax allows you to pass an argument to a callback (a function in a function argument)
-                                //if you just write myFunction(argument) as an argument of a function, myFunction will execute immediately
-                                setTimeout(() => switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive), 2000);
-                            } //if last player is at turn
-                            setTimeout(startTurn, 2200);
+                                setTimeout(startTurnAlternative, 2000);
+
+                                //this function starts the next Turn for when the inital turns end
+                                function startTurnAlternative() {
+                                    //reset player that was playing last round to normal
+                                    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
+                                    switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
+
+                                    //the player with the highest sum is at turn next (if two people have the same sum, the first person with that sum begins)
+                                    let highestSumAndPosition = [-5, null] //start with an unachievably low number, so the first sum is definitely higher
+                                    for (let i = 0; i < playersPresentArray.length; i++) { //go through all the decks
+                                        if (getSumOfAllCardsInDeck(i) > highestSumAndPosition[0]) { //if the new decks sum is higher then the last highest sum found
+                                            highestSumAndPosition[0] = getSumOfAllCardsInDeck(i); //replace the sum
+                                            highestSumAndPosition[1] = i; //save the decks position
+                                        } //if new sum is higher
+                                    } //for all decks
+                                    whoseTurn = highestSumAndPosition[1];
+                
+                                    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
+                
+                                    //reset moveInProgress
+                                    moveInProgress = "chooseAction";
+                
+                                    //--- save important variables
+                                } //startTurnAlternative
+                            } else {
+                                setTimeout(startTurn, 2000);
+                            } //if-else last player is at turn
                         } //if-else moveInProgress
                     } //if round 0
                 } //if the card is active
@@ -259,3 +281,11 @@ function findNumberForCardTurn() {
     //return the number belonging to this array-position
     return (positionInArray - 2);
 } //findNumberForCardTurn
+
+function getSumOfAllCardsInDeck(deckIndex) {
+	let sumCounter = 0;
+	for (let i = 0; i < cardsOfAllDecks[deckIndex].length; i++) {
+		sumCounter += +cardsOfAllDecks[deckIndex][i].innerHTML;
+	} //for all cards in this deck
+	return sumCounter;
+} //getSumOfAllCardsInDeck
