@@ -266,6 +266,20 @@ function addEventListenersForAllCards() {
                         } //if-else card has been turned yet
                     } //if moveInProgress
 
+                    //if player is choosing this card as a spot for a discarded card
+                    else if (moveInProgress == "chooseSpotForDiscardedCard") {
+                        moveInProgress = ""; //dont do anything untill the next turn
+                        if (cardDiv.style.backgroundColor == cardBackActive) { //if the card has not been turned yet
+                            switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
+                            turnCard(cardDiv);
+                            //() => myFunction() stops the function from being executed immediately if its an argument of a different function
+                            setTimeout(() => swapCards(discardPileDiv, cardDiv), 2500);
+                        } else { //if the card has already been turned
+                            switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)
+                            swapCards(discardPileDiv, cardDiv);
+                        } //if-else card has been turned yet
+                    } //if moveInProgress
+
                     //if player is choosing a card to turn
                     else if (moveInProgress == "chooseCardToTurn" && cardDiv.style.backgroundColor == cardBackActive) {
                         moveInProgress = ""; //do nothing till next turn
@@ -274,7 +288,7 @@ function addEventListenersForAllCards() {
                         setTimeout(startTurn, 2500);
                     } //if moveInProgress
                 } //if the card is active
-            });
+            }); //EventListener for cards in decks
         } //second for
     } //first for
 
@@ -298,7 +312,14 @@ function addEventListenersForAllCards() {
 
     //addEventlistener for discard pile
     discardPileDiv.addEventListener("click", () => {
-        if (moveInProgress == "chooseSpotForDrawnCard") {
+        if (moveInProgress == "chooseAction") {
+            moveInProgress = "chooseSpotForDiscardedCard";
+            drawingPileDiv.style.backgroundColor = cardBackInactive;
+            discardPileDiv.style.border = "solid black 3px";
+            switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
+        } //if mIP == chooseAction
+
+        else if (moveInProgress == "chooseSpotForDrawnCard") {
             moveInProgress = ""; //do nothing in the meantime
             putCardOnDiscardPile(showDrawnCardDiv.innerHTML);
 
