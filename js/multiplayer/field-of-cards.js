@@ -164,6 +164,9 @@ function startTurn() {
 
     //reset allowedToTurnCards
     allowedToTurnCards = true;
+
+    console.log(cardsInDrawingPile);
+    console.log(cardsInDiscardPile);
     //--- save important variables
 } //startTurn
 
@@ -393,6 +396,7 @@ function swapCards(cardFromPile, cardFromDeck) {
 
     //remove card from pile
     if (cardFromPile == showDrawnCardDiv) {cardFromPile.style.backgroundColor = showDrawnCardDefaultColor}
+    else if (cardFromPile = discardPileDiv) {cardsInDiscardPile[+cardFromPile.innerHTML+2]--}
     cardFromPile.innerHTML = "";
     cardFromPile.style.border = "none";
 
@@ -418,7 +422,7 @@ function putCardOnDiscardPile(number) {
     discardPileDiv.innerHTML = `${number}`;
 
     //add the card to the discard-pile-array
-    cardsInDiscardPile[number+2]++;
+    cardsInDiscardPile[+number+2] += 1;
 } //putCardOnDiscardPile
 
 function findColorForNumber(number) { //returns the color that a div must display depending on its number
