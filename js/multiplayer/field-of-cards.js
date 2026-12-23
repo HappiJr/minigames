@@ -22,6 +22,7 @@ let roundCounter;
 let initialTurns = true; //a boolean that tells you if players are still doing their initial turns (where they have to turn two cards)
 let moveInProgress; //contains a string that lets me check what action the user is currently doing
 let cardsInDiscardPile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; //works like cardsInDrawingPile
+let allowedToTurnCards = false; //makes sure that cards are not being turned when they are not supposed to (Timeouts often cause such issues)
 
 
 //fill cardsOfAllDecks
@@ -160,6 +161,9 @@ function startTurn() {
     //reset moveInProgress
     if (initialTurns) {moveInProgress = "pickFirstCard"}
     else {moveInProgress = "chooseAction"}
+
+    //reset allowedToTurnCards
+    allowedToTurnCards = true;
     //--- save important variables
 } //startTurn
 
@@ -204,46 +208,53 @@ function addEventListenersForAllCards() {
                 if (cardDiv.parentElement.parentElement.parentElement == document.getElementsByClassName("deck")[whoseTurn]) {
                     //if we're in initial turns and if the card hasnt been turned yet
                     if (initialTurns && cardDiv.style.backgroundColor == cardBackActive) { 
-                        turnCard(cardDiv);
-                        if (moveInProgress == "pickFirstCard") {
-                            moveInProgress = "pickSecondCard";
-                        } else if (moveInProgress == "pickSecondCard") {
-                            if (whoseTurn > findPlayerForNextTurn()) {
-                                initialTurns = false;
-                                setTimeout(startTurnAlternative, 2000);
+                        if (allowedToTurnCards) {
+                            turnCard(cardDiv);
+                            if (moveInProgress == "pickFirstCard") {
+                                moveInProgress = "pickSecondCard";
+                            } else if (moveInProgress == "pickSecondCard") {
+                                allowedToTurnCards = false;
+                                if (whoseTurn > findPlayerForNextTurn()) {
+                                    initialTurns = false;
+                                    setTimeout(startTurnAlternative, 2000);
 
-                                //this function starts the next Turn for when the initial turns end
-                                function startTurnAlternative() {
-                                    //reset player that was playing last round to normal
-                                    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
-                                    switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
+                                    //this function starts the next Turn for when the initial turns end
+                                    function startTurnAlternative() {
+                                        //reset player that was playing last round to normal
+                                        document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
+                                        switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
 
-                                    //the player with the highest sum is at turn next (if two people have the same sum, the first person with that sum begins)
-                                    let highestSumAndPosition = [-5, null] //start with an unachievably low number, so the first sum is definitely higher
-                                    for (let i = 0; i < playersPresentArray.length; i++) { //go through all the decks
-                                        if (getSumOfAllCardsInDeck(i) > highestSumAndPosition[0]) { //if the new decks sum is higher then the last highest sum found
-                                            highestSumAndPosition[0] = getSumOfAllCardsInDeck(i); //replace the sum
-                                            highestSumAndPosition[1] = i; //save the decks position
-                                        } //if new sum is higher
-                                    } //for all decks
-                                    whoseTurn = highestSumAndPosition[1];
-                
-                                    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
-                                    drawingPileDiv.style.backgroundColor = cardBackActive
+                                        //the player with the highest sum is at turn next (if two people have the same sum, the first person with that sum begins)
+                                        let highestSumAndPosition = [-5, null] //start with an unachievably low number, so the first sum is definitely higher
+                                        for (let i = 0; i < playersPresentArray.length; i++) { //go through all the decks
+                                            if (getSumOfAllCardsInDeck(i) > highestSumAndPosition[0]) { //if the new decks sum is higher then the last highest sum found
+                                                highestSumAndPosition[0] = getSumOfAllCardsInDeck(i); //replace the sum
+                                                highestSumAndPosition[1] = i; //save the decks position
+                                            } //if new sum is higher
+                                        } //for all decks
+                                        whoseTurn = highestSumAndPosition[1];
+                    
+                                        document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
+                                        drawingPileDiv.style.backgroundColor = cardBackActive
 
-                                    //reset moveInProgress
-                                    moveInProgress = "chooseAction";
-                
-                                    //--- save important variables
-                                } //startTurnAlternative
-                            } else {
-                                setTimeout(startTurn, 2000);
-                            } //if-else last player is at turn
-                        } //if-else moveInProgress
+                                        //reset moveInProgress
+                                        moveInProgress = "chooseAction";
+                    
+                                        //reset allowedToTurnCards
+                                        allowedToTurnCards = true;
+
+                                        //--- save important variables
+                                    } //startTurnAlternative
+                                } else {
+                                    setTimeout(startTurn, 2000);
+                                } //if-else last player is at turn
+                            } //if-else moveInProgress
+                        } //if allowedToTurnCards
                     } //if initial turns
 
                     //if player is choosing this card as a spot for a drawn card
                     if (moveInProgress == "chooseSpotForDrawnCard") {
+                        moveInProgress = ""; //dont do anything untill the next turn
                         if (cardDiv.style.backgroundColor == cardBackActive) { //if the card has not been turned yet
                             switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
                             turnCard(cardDiv);
@@ -262,6 +273,7 @@ function addEventListenersForAllCards() {
     //addEventListeners for drawing pile
     drawingPileDiv.addEventListener("click", () => {
         if (moveInProgress == "chooseAction") {
+            moveInProgress = ""; //do nothing for the time being
             drawingPileDiv.style.backgroundColor = cardBackInactive;
             turnCard(showDrawnCardDiv);
             setTimeout(afterCardWasDrawn, 1000);
