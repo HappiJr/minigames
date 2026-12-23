@@ -178,11 +178,20 @@ button.open-sidebar {
     align-items: center;
 }
 
-.show-drawn-card {
-    background-color: rgb(106, 158, 255);
+.show-drawn-card-parent {
     width: 75px;
     height: 120px;
+    display: flex;
+    justify-content: center;
+}
+
+.show-drawn-card {
+    background-color: rgb(106, 158, 255);
+    width: 100%;
+    height: 100%;
     border-radius: 15px;
+    transition: width 1s;
+    overflow: hidden; 
 
     /* style the number displayed on the card */
     display: flex;
@@ -192,7 +201,7 @@ button.open-sidebar {
     color: black;
 }
 
-.draw-pile {
+.drawing-pile {
     background-color: rgb(185, 218, 255);
     width: 100px;
     height: 150px;

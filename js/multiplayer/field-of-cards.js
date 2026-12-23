@@ -9,6 +9,7 @@ const cardFrontLightBlue = "rgb(202, 241, 253)";
 const cardFrontGreen = "rgb(198, 245, 204)";
 const cardFrontYellow = "rgb(244, 245, 198)";
 const cardFrontRed = "rgb(245, 209, 198)";
+const showDrawnCardDefaultColor = "rgb(106, 158, 255)";
 
 
 //game relevant variables:
@@ -40,6 +41,8 @@ const closeSidebarDiv = document.getElementsByClassName("edge")[0]
 const submitNamesButton = document.getElementsByClassName("submit-names")[0];
 const nameInputsArray = document.getElementsByClassName("name-input");
 const discardPileDiv = document.getElementsByClassName("discard-pile")[0];
+const drawingPileDiv = document.getElementsByClassName("drawing-pile")[0];
+const showDrawnCardDiv = document.getElementsByClassName("show-drawn-card")[0];
 
 
 
@@ -152,10 +155,11 @@ function startTurn() {
     whoseTurn = findPlayerForNextTurn();
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
     if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive)}
+    else {drawingPileDiv.style.backgroundColor = cardBackActive}
 
     //reset moveInProgress
     if (initialTurns) {moveInProgress = "pickFirstCard"}
-
+    else {moveInProgress = "chooseAction"}
     //--- save important variables
 } //startTurn
 
@@ -189,6 +193,7 @@ function switchColorOfAllCardsInDeck(deckIndex, initialColor, newColor) {
 } //switchColorOfAllCardsInDeck
 
 function addEventListenersForAllCards() {
+    //addEventListeners for cards in decks
     for (let i = 0; i < cardsOfAllDecks.length; i++) {
         for (let j = 0; j < cardsOfAllDecks[i].length; j++) {
             //when the user clicks on the cards, it clicks on the parent element
@@ -196,8 +201,9 @@ function addEventListenersForAllCards() {
             cardsOfAllDecks[i][j].parentElement.addEventListener("click", (event) => {
                 let cardDiv = event.target.children[0];
                 //only react if the card belongs to the player currently playing
-                if (cardDiv.style.backgroundColor == cardBackActive) {
-                    if (initialTurns) { //if were in the initial round
+                if (cardDiv.parentElement.parentElement.parentElement == document.getElementsByClassName("deck")[whoseTurn]) {
+                    //if we're in initial turns and if the card hasnt been turned yet
+                    if (initialTurns && cardDiv.style.backgroundColor == cardBackActive) { 
                         turnCard(cardDiv);
                         if (moveInProgress == "pickFirstCard") {
                             moveInProgress = "pickSecondCard";
@@ -223,7 +229,8 @@ function addEventListenersForAllCards() {
                                     whoseTurn = highestSumAndPosition[1];
                 
                                     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
-                
+                                    drawingPileDiv.style.backgroundColor = cardBackActive
+
                                     //reset moveInProgress
                                     moveInProgress = "chooseAction";
                 
@@ -233,11 +240,39 @@ function addEventListenersForAllCards() {
                                 setTimeout(startTurn, 2000);
                             } //if-else last player is at turn
                         } //if-else moveInProgress
-                    } //if round 0
+                    } //if initial turns
+
+                    //if player is choosing this card as a spot for a drawn card
+                    if (moveInProgress == "chooseSpotForDrawnCard") {
+                        if (cardDiv.style.backgroundColor == cardBackActive) { //if the card has not been turned yet
+                            switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
+                            turnCard(cardDiv);
+                            //() => myFunction() stops the function from being executed immediately if its an argument of a different function
+                            setTimeout(() => swapCards(showDrawnCardDiv, cardDiv), 2500);
+                        } else { //if the card has already been turned
+                            switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)
+                            swapCards(showDrawnCardDiv, cardDiv);
+                        } //if-else card has been turned yet
+                    } //if cmoveInProgress
                 } //if the card is active
             });
         } //second for
     } //first for
+
+    //addEventListeners for drawing pile
+    drawingPileDiv.addEventListener("click", () => {
+        if (moveInProgress == "chooseAction") {
+            drawingPileDiv.style.backgroundColor = cardBackInactive;
+            turnCard(showDrawnCardDiv);
+            setTimeout(afterCardWasDrawn, 1000);
+
+            function afterCardWasDrawn() {
+                showDrawnCardDiv.style.border = "solid black 3px";
+                switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
+                moveInProgress = "chooseSpotForDrawnCard";
+            } //afterCardWasDrawn
+        } //if moveInProgress
+    }); //EventListener for drawing pile
 } //addEventListenersForAllCards
 
 function turnCard(card) {
@@ -250,11 +285,8 @@ function turnCard(card) {
 
     function showTheOtherSide() {
         //change the color, depending on the type
-        if (number < 0) {card.style.backgroundColor = cardFrontDarkBlue}
-        if (number == 0) {card.style.backgroundColor = cardFrontLightBlue}
-        if (number >= 1 && number <= 4) {card.style.backgroundColor = cardFrontGreen}
-        if (number >= 5 && number <= 8) {card.style.backgroundColor = cardFrontYellow}
-        if (number > 8) {card.style.backgroundColor = cardFrontRed}
+        card.style.backgroundColor = findColorForNumber(number);
+
         //write down the number
         card.innerHTML = `${number}`
         //expand the card
@@ -291,6 +323,25 @@ function findNumberForCardTurn() {
     return (positionInArray - 2);
 } //findNumberForCardTurn
 
+function swapCards(cardFromPile, cardFromDeck) {
+    //save the number from the card in deck
+    let numberFromDeck = cardFromDeck.innerHTML;
+
+    //put the card from the pile into the deck
+    cardFromDeck.innerHTML = cardFromPile.innerHTML;
+    cardFromDeck.style.backgroundColor = findColorForNumber(cardFromDeck.innerHTML);
+
+    //remove card from pile
+    if (cardFromPile == showDrawnCardDiv) {cardFromPile.style.backgroundColor = showDrawnCardDefaultColor}
+    cardFromPile.innerHTML = "";
+    cardFromPile.style.border = "none";
+
+    //discard pile from deck
+    putCardOnDiscardPile(numberFromDeck);
+
+    startTurn();
+} //swapCards
+
 function getSumOfAllCardsInDeck(deckIndex) {
 	let sumCounter = 0;
 	for (let i = 0; i < cardsOfAllDecks[deckIndex].length; i++) {
@@ -301,16 +352,20 @@ function getSumOfAllCardsInDeck(deckIndex) {
 
 function putCardOnDiscardPile(number) {
 	//change the color, depending on the type
-    if (number < 0) {discardPileDiv.style.backgroundColor = cardFrontDarkBlue}
-    if (number == 0) {discardPileDiv.style.backgroundColor = cardFrontLightBlue}
-    if (number >= 1 && number <= 4) {discardPileDiv.style.backgroundColor = cardFrontGreen}
-    if (number >= 5 && number <= 8) {discardPileDiv.style.backgroundColor = cardFrontYellow}
-    if (number > 8) {discardPileDiv.style.backgroundColor = cardFrontRed}
-
+    discardPileDiv.style.backgroundColor = findColorForNumber(number);
+    
     //write down the number
     discardPileDiv.innerHTML = `${number}`;
 
     //add the card to the discard-pile-array
     cardsInDiscardPile[number+2]++;
 } //putCardOnDiscardPile
+
+function findColorForNumber(number) { //returns the color that a div must display depending on its number
+    if (number < 0) {return cardFrontDarkBlue}
+    else if (number == 0) {return cardFrontLightBlue}
+    else if (number >= 1 && number <= 4) {return cardFrontGreen}
+    else if (number >= 5 && number <= 8) {return cardFrontYellow}
+    else if (number > 8) {return cardFrontRed}
+} //findColorForNumber
  
