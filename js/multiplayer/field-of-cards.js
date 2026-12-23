@@ -253,7 +253,7 @@ function addEventListenersForAllCards() {
                     } //if initial turns
 
                     //if player is choosing this card as a spot for a drawn card
-                    if (moveInProgress == "chooseSpotForDrawnCard") {
+                    else if (moveInProgress == "chooseSpotForDrawnCard") {
                         moveInProgress = ""; //dont do anything untill the next turn
                         if (cardDiv.style.backgroundColor == cardBackActive) { //if the card has not been turned yet
                             switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
@@ -264,13 +264,22 @@ function addEventListenersForAllCards() {
                             switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)
                             swapCards(showDrawnCardDiv, cardDiv);
                         } //if-else card has been turned yet
-                    } //if cmoveInProgress
+                    } //if moveInProgress
+
+                    //if player is choosing a card to turn
+                    else if (moveInProgress == "chooseCardToTurn" && cardDiv.style.backgroundColor == cardBackActive) {
+                        moveInProgress = ""; //do nothing till next turn
+                        turnCard(cardDiv);
+                        setTimeout(() => switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive), 1000);
+                        setTimeout(startTurn, 2500);
+                    } //if moveInProgress
                 } //if the card is active
             });
         } //second for
     } //first for
 
-    //addEventListeners for drawing pile
+    
+    //addEventListener for drawing pile
     drawingPileDiv.addEventListener("click", () => {
         if (moveInProgress == "chooseAction") {
             moveInProgress = ""; //do nothing for the time being
@@ -285,6 +294,24 @@ function addEventListenersForAllCards() {
             } //afterCardWasDrawn
         } //if moveInProgress
     }); //EventListener for drawing pile
+
+
+    //addEventlistener for discard pile
+    discardPileDiv.addEventListener("click", () => {
+        if (moveInProgress == "chooseSpotForDrawnCard") {
+            moveInProgress = ""; //do nothing in the meantime
+            putCardOnDiscardPile(showDrawnCardDiv.innerHTML);
+
+            //remove card from showDrawnCard pile
+            showDrawnCardDiv.style.border = "none";
+            showDrawnCardDiv.innerHTML = "";
+            showDrawnCardDiv.style.backgroundColor = showDrawnCardDefaultColor;
+
+            //prepare for the player to turn a card
+            switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
+            moveInProgress = "chooseCardToTurn";
+        } //if mIP == chooseSpotForDrawnCard
+    }); //EventListener for discard pile
 } //addEventListenersForAllCards
 
 function turnCard(card) {
