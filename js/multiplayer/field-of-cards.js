@@ -20,10 +20,13 @@ let whoseTurn; //saves the number of the player whose currently playing
 let cardsInDrawingPile = [5, 10, 15, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]; //amount of cards, position 0 is for the -2 cards, position to is for the -1 cards and so on
 let roundCounter; 
 let initialTurns = true; //a boolean that tells you if players are still doing their initial turns (where they have to turn two cards)
+let finalTurns = false; //a boolean that tells you if players are doing their final turns
 let moveInProgress; //contains a string that lets me check what action the user is currently doing
 let cardsInDiscardPile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; //works like cardsInDrawingPile
 let allowedToTurnCards = false; //makes sure that cards are not being turned when they are not supposed to (Timeouts often cause such issues)
 let cardAvailableArray = []; //cards that disappear because a colomn matches will get switched to false
+let playerMadeTheirLastMove = []; //saves whether a player turned all their cards
+let playerWhoEndedFirst = false; //save the player number of the player that turned all their cards around first
 
 
 //fill cardsOfAllDecks
@@ -41,6 +44,11 @@ for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
     for(let j = 0; j < 12; j++) {
         cardAvailableArray[i].push(true);
     } //for each cards in the deck
+} //for every div with class "player"
+
+//fill playerMadeTheirLastMove
+for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
+    cardsOfAllDecks.push(false);
 } //for every div with class "player"
 
 
@@ -139,16 +147,35 @@ function startGame() {
 } //startGame
 
 function startRound() {
+    console.log("startRound");
     roundCounter++;
     document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${roundCounter}`;
     
-    //--- reset the player decks
-    //--- fill the drawing pile back up
+    addSumsToScores();
+
+    resetAllPlayerDecks();
+    
+    fillUpTheDrawingPile();
+
     //pick a card from the drawing pile to put on the discard pile
     let numberForDiscardPile = findNumberForCardTurn();
     putCardOnDiscardPile(numberForDiscardPile);
+
+    console.log(cardsInDrawingPile);
+    console.log(cardsInDiscardPile);
     
+    //reset certain variables
     initialTurns = true;
+    finalTurns = false;
+    playerWhoEndedFirst = false;
+    for (let i = 0; i < playerMadeTheirLastMove.length; i++) {
+        playerMadeTheirLastMove[i] = false;
+    } //for
+    for (let i = 0; i < cardAvailableArray.length; i++) {
+        for(let j = 0; j < cardAvailableArray[i].length; j++) {
+            cardAvailableArray[i][j] = true;
+        } //for each cards in the deck
+    } //for every div with class "player"
 
     //set whoseTurn to last player so the next round starts for the first player
     whoseTurn = playersPresentArray.length - 1;
@@ -160,19 +187,44 @@ function startTurn() {
     //check if last player got a matching colomn
     checkForMatchingColomn(whoseTurn);
 
+    //check if the last player made their last move
+    checkIfAllCardsAreTurned(whoseTurn);
+
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
     if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)}
  
-    //switch turn to next present player
-    whoseTurn = findPlayerForNextTurn();
-    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
-    if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive)}
-    else {drawingPileDiv.style.backgroundColor = cardBackActive}
-
     //reset moveInProgress
     if (initialTurns) {moveInProgress = "pickFirstCard"}
     else {moveInProgress = "chooseAction"}
+
+    //switch turn to next present player
+    whoseTurn = findPlayerForNextTurn();
+    //if the player turned all their cards around already
+    if (playerMadeTheirLastMove[whoseTurn] == true) {
+        console.log("playerMadeTheirLastMove");
+        //we are in the final rounds, so do nothing from the usual round
+        moveInProgress = "";
+
+        //if this is the player that ended first
+        if (playerWhoEndedFirst == false){ 
+            playerWhoEndedFirst = whoseTurn;
+            //start final turns
+            finalTurns = true;
+        } 
+        
+        //if the player who ended first is at turn again (after final turns are done)
+        else if (playerWhoEndedFirst == whoseTurn){ 
+            setTimeout(startRound, 5000);
+            return;
+        } //if-else
+
+        //give turn to the next player
+        whoseTurn = findPlayerForNextTurn();
+    } //if playerMadeTheirLastMove
+    document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
+    if (initialTurns || finalTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive)}
+    else {drawingPileDiv.style.backgroundColor = cardBackActive}
 
     //reset allowedToTurnCards
     allowedToTurnCards = true;
@@ -264,6 +316,12 @@ function addEventListenersForAllCards() {
                             } //if-else moveInProgress
                         } //if allowedToTurnCards
                     } //if initial turns
+
+                    //if player is in final turns
+                    if (finalTurns && cardDiv.style.backgroundColor == cardBackActive && allowedToTurnCards) {
+                        allowedToTurnCards = false; //dont turn more cards until it checked if all cards are already turned
+                        turnCard(cardDiv);
+                    } //if final turns
 
                     //if player is choosing this card as a spot for a drawn card
                     else if (moveInProgress == "chooseSpotForDrawnCard") {
@@ -364,6 +422,13 @@ function turnCard(card) {
         card.innerHTML = `${number}`
         //expand the card
         card.style.width = "100%";
+
+        //if final turns and all cards are turned
+        if (finalTurns && checkIfAllCardsAreTurned(whoseTurn)) {
+            startTurn();
+        } else {
+            allowedToTurnCards = true;
+        }
     } //showTheOtherSide
 } //turnCard
 
@@ -451,13 +516,11 @@ function checkForMatchingColomn(player) { //check if all three cards in one of t
             && colomnArray[i].children[0].children[0].innerHTML == colomnArray[i].children[1].children[0].innerHTML
             && colomnArray[i].children[1].children[0].innerHTML == colomnArray[i].children[2].children[0].innerHTML
         ) { 
-            console.log(cardsInDiscardPile);
             //put the three cards on the discard pile
             let number = colomnArray[i].children[0].children[0].innerHTML;
             discardPileDiv.style.backgroundColor = findColorForNumber(number);
             discardPileDiv.innerHTML = `${number}`;
             cardsInDiscardPile[+number+2] += 3;
-            console.log(cardsInDiscardPile);
 
             //make the cards disappear
             colomnArray[i].children[0].children[0].innerHTML = "";
@@ -474,4 +537,76 @@ function checkForMatchingColomn(player) { //check if all three cards in one of t
         } //if cards are the same
     } //for all the colomns
 } //checkForMatchingColomn
+
+function checkIfAllCardsAreTurned(player) {
+    //check if all cards are turned
+    let allCardsAreTurned = true;
+    for (let i = 0; i < cardsOfAllDecks[player].length; i++){
+        if (cardsOfAllDecks[player][i].style.backgroundColor == cardBackInactive 
+            || cardsOfAllDecks[player][i].style.backgroundColor == cardBackActive){
+            allCardsAreTurned = false;
+        } //if a card has not been turned
+    } //for all cards in the deck
+
+    //if all of them are turned
+    if (allCardsAreTurned) {
+        playerMadeTheirLastMove[player] = true;
+        console.log("last round!");
+        return true;
+    } //if allCardsAreTurned
+    return false;
+} //checkIfAllCardsAreTurned
+
+function addSumsToScores() {
+    let scoreDivs = document.getElementsByClassName("score");
+    for (let i = 0; i < playersPresentArray.length; i++) {
+        scoreDivs[i].innerHTML = +scoreDivs[i].innerHTML + getSumOfAllCardsInDeck(i);
+    } //for all players
+
+    //check if the ending player had the lowest sum
+    /* ---
+    let lowestSumAndPosition = [200, null] //start with an unachievably high number, so the first sum is definitely lower
+    for (let i = 0; i < playersPresentArray.length; i++) { //go through all the decks
+        if (getSumOfAllCardsInDeck(i) < lowestSumAndPosition[0]) { //if the new decks sum is lower then the last lowest sum found
+            lowestSumAndPosition[0] = getSumOfAllCardsInDeck(i); //replace the sum
+            lowestSumAndPosition[1] = i; //save the decks position
+        } //if new sum is higher
+    } //for all decks
+    if (playerWhoEndedFirst && lowestSumAndPosition[1] !== playerWhoEndedFirst) {
+        //add their sum to the score again
+        scoreDivs[playerWhoEndedFirst].innerHTML = +scoreDivs[playerWhoEndedFirst].innerHTML + getSumOfAllCardsInDeck(playerWhoEndedFirst);
+    } //if the player who ended first does not have the lowest sum
+    */
+} //addSumsToScores
+
+function resetAllPlayerDecks() {
+    //reset the colomn that have disappeared
+    for (let i = 0; i < playersPresentArray.length; i++) {
+        let colomnArray = document.getElementsByClassName("deck")[i].children
+        for (let j = 0; j < colomnArray.length; j++) {
+            colomnArray[j].style.position = "";
+            colomnArray[j].style.width = "75px";
+            colomnArray[j].style.height = "390px";
+        } //for all colomns
+    } //for all players
+
+    //for all the cards in decks
+    for (let i = 0; i < cardsOfAllDecks.length; i++) {
+        for (let j = 0; j < cardsOfAllDecks[i].length; j++) {
+            //add their number to the discard pile
+            cardsInDiscardPile[+cardsOfAllDecks[i][j].innerHTML+2]++;
+
+            //reset them to normal
+            cardsOfAllDecks[i][j].innerHTML = "";
+            cardsOfAllDecks[i][j].style.backgroundColor = cardBackInactive;
+        } //for all cards
+    } //for all decks
+} //resetAllPlayerDecks
+
+function fillUpTheDrawingPile() {
+    for (let i = 0; i < cardsInDrawingPile.length; i++) {
+        cardsInDrawingPile[i] += cardsInDiscardPile[i];
+        cardsInDiscardPile[i] = 0;
+    } //for all card types
+} //fillUpTheDrawingPile
  
