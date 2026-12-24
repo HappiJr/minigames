@@ -594,7 +594,9 @@ function resetAllPlayerDecks() {
     for (let i = 0; i < cardsOfAllDecks.length; i++) {
         for (let j = 0; j < cardsOfAllDecks[i].length; j++) {
             //add their number to the discard pile
-            cardsInDiscardPile[+cardsOfAllDecks[i][j].innerHTML+2]++;
+            if (cardsOfAllDecks[i][j].innerHTML !== ""){ //if the card in not empty
+                cardsInDiscardPile[+cardsOfAllDecks[i][j].innerHTML+2]++;
+            } //if
 
             //reset them to normal
             cardsOfAllDecks[i][j].innerHTML = "";
