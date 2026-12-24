@@ -23,6 +23,7 @@ let initialTurns = true; //a boolean that tells you if players are still doing t
 let moveInProgress; //contains a string that lets me check what action the user is currently doing
 let cardsInDiscardPile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; //works like cardsInDrawingPile
 let allowedToTurnCards = false; //makes sure that cards are not being turned when they are not supposed to (Timeouts often cause such issues)
+let cardAvailableArray = []; //cards that disappear because a colomn matches will get switched to false
 
 
 //fill cardsOfAllDecks
@@ -31,6 +32,14 @@ for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
     cardsOfAllDecks.push([]);
     for(let j = 0; j < 12; j++) {
         cardsOfAllDecks[i].push(document.getElementsByClassName("card")[12*i+j])
+    } //for each cards in the deck
+} //for every div with class "player"
+
+//fill cardAvailableArray
+for (let i = 0; i < document.getElementsByClassName("player").length; i++) {
+    cardAvailableArray.push([]);
+    for(let j = 0; j < 12; j++) {
+        cardAvailableArray[i].push(true);
     } //for each cards in the deck
 } //for every div with class "player"
 
@@ -148,6 +157,9 @@ function startRound() {
 } //startRound
 
 function startTurn() {
+    //check if last player got a matching colomn
+    checkForMatchingColomn(whoseTurn);
+
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
     if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)}
@@ -165,8 +177,6 @@ function startTurn() {
     //reset allowedToTurnCards
     allowedToTurnCards = true;
 
-    console.log(cardsInDrawingPile);
-    console.log(cardsInDiscardPile);
     //--- save important variables
 } //startTurn
 
@@ -207,8 +217,8 @@ function addEventListenersForAllCards() {
             //so add an eventlistener to the parent and from there, select the child
             cardsOfAllDecks[i][j].parentElement.addEventListener("click", (event) => {
                 let cardDiv = event.target.children[0];
-                //only react if the card belongs to the player currently playing
-                if (cardDiv.parentElement.parentElement.parentElement == document.getElementsByClassName("deck")[whoseTurn]) {
+                //only react if the card belongs to the player currently playing and the card is available
+                if (cardDiv.parentElement.parentElement.parentElement == document.getElementsByClassName("deck")[whoseTurn] && cardAvailableArray[i][j]) {
                     //if we're in initial turns and if the card hasnt been turned yet
                     if (initialTurns && cardDiv.style.backgroundColor == cardBackActive) { 
                         if (allowedToTurnCards) {
@@ -432,4 +442,36 @@ function findColorForNumber(number) { //returns the color that a div must displa
     else if (number >= 5 && number <= 8) {return cardFrontYellow}
     else if (number > 8) {return cardFrontRed}
 } //findColorForNumber
+
+function checkForMatchingColomn(player) { //check if all three cards in one of the colomns match and if yes, disable them
+    let colomnArray = document.getElementsByClassName("deck")[player].children;
+    for (let i = 0; i < colomnArray.length; i++){
+        //if all cards in the colomn are the same and not empty
+        if (colomnArray[i].children[0].children[0].innerHTML !== ""
+            && colomnArray[i].children[0].children[0].innerHTML == colomnArray[i].children[1].children[0].innerHTML
+            && colomnArray[i].children[1].children[0].innerHTML == colomnArray[i].children[2].children[0].innerHTML
+        ) { 
+            console.log(cardsInDiscardPile);
+            //put the three cards on the discard pile
+            let number = colomnArray[i].children[0].children[0].innerHTML;
+            discardPileDiv.style.backgroundColor = findColorForNumber(number);
+            discardPileDiv.innerHTML = `${number}`;
+            cardsInDiscardPile[+number+2] += 3;
+            console.log(cardsInDiscardPile);
+
+            //make the cards disappear
+            colomnArray[i].children[0].children[0].innerHTML = "";
+            colomnArray[i].children[1].children[0].innerHTML = "";
+            colomnArray[i].children[2].children[0].innerHTML = "";
+            colomnArray[i].style.position = "absolute";
+            colomnArray[i].style.width = "0%";
+            colomnArray[i].style.height = "0%";
+
+            //disable them
+            cardAvailableArray[player][3*i+0] = false;
+            cardAvailableArray[player][3*i+1] = false;
+            cardAvailableArray[player][3*i+2] = false;
+        } //if cards are the same
+    } //for all the colomns
+} //checkForMatchingColomn
  

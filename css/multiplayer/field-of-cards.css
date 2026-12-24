@@ -122,6 +122,8 @@ p.player-name {
 .deck {
     display: flex;
     gap: 15px;
+    width: 345px;
+    justify-content: center;
 }
 
 .colomn {
