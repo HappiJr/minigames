@@ -207,7 +207,7 @@ function startTurn() {
         moveInProgress = "";
 
         //if this is the player that ended first
-        if (playerWhoEndedFirst == false){ 
+        if (playerWhoEndedFirst === false){ 
             playerWhoEndedFirst = whoseTurn;
             //start final turns
             finalTurns = true;
