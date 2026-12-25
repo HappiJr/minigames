@@ -147,7 +147,6 @@ function startGame() {
 } //startGame
 
 function startRound() {
-    console.log("startRound");
     roundCounter++;
     document.getElementsByClassName("sidebar-second-heading")[0].innerHTML = `Round: ${roundCounter}`;
     
@@ -160,9 +159,6 @@ function startRound() {
     //pick a card from the drawing pile to put on the discard pile
     let numberForDiscardPile = findNumberForCardTurn();
     putCardOnDiscardPile(numberForDiscardPile);
-
-    console.log(cardsInDrawingPile);
-    console.log(cardsInDiscardPile);
     
     //reset certain variables
     initialTurns = true;
@@ -202,7 +198,6 @@ function startTurn() {
     whoseTurn = findPlayerForNextTurn();
     //if the player turned all their cards around already
     if (playerMadeTheirLastMove[whoseTurn] == true) {
-        console.log("playerMadeTheirLastMove");
         //we are in the final rounds, so do nothing from the usual round
         moveInProgress = "";
 
@@ -551,7 +546,6 @@ function checkIfAllCardsAreTurned(player) {
     //if all of them are turned
     if (allCardsAreTurned) {
         playerMadeTheirLastMove[player] = true;
-        console.log("last round!");
         return true;
     } //if allCardsAreTurned
     return false;
@@ -564,19 +558,19 @@ function addSumsToScores() {
     } //for all players
 
     //check if the ending player had the lowest sum
-    /* ---
     let lowestSumAndPosition = [200, null] //start with an unachievably high number, so the first sum is definitely lower
     for (let i = 0; i < playersPresentArray.length; i++) { //go through all the decks
-        if (getSumOfAllCardsInDeck(i) < lowestSumAndPosition[0]) { //if the new decks sum is lower then the last lowest sum found
+        if (playersPresentArray[i] && getSumOfAllCardsInDeck(i) < lowestSumAndPosition[0]) { //if the new decks sum is lower then the last lowest sum found
             lowestSumAndPosition[0] = getSumOfAllCardsInDeck(i); //replace the sum
             lowestSumAndPosition[1] = i; //save the decks position
         } //if new sum is higher
     } //for all decks
-    if (playerWhoEndedFirst && lowestSumAndPosition[1] !== playerWhoEndedFirst) {
-        //add their sum to the score again
-        scoreDivs[playerWhoEndedFirst].innerHTML = +scoreDivs[playerWhoEndedFirst].innerHTML + getSumOfAllCardsInDeck(playerWhoEndedFirst);
+    if (playerWhoEndedFirst !== false && lowestSumAndPosition[1] !== playerWhoEndedFirst) {
+        if (getSumOfAllCardsInDeck(playerWhoEndedFirst) !== lowestSumAndPosition[0]) {
+            //add their sum to the score again
+            scoreDivs[playerWhoEndedFirst].innerHTML = +scoreDivs[playerWhoEndedFirst].innerHTML + getSumOfAllCardsInDeck(playerWhoEndedFirst);
+        } //if the player who ended doesnt share the lowest sum
     } //if the player who ended first does not have the lowest sum
-    */
 } //addSumsToScores
 
 function resetAllPlayerDecks() {
