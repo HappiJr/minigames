@@ -215,7 +215,7 @@ function startTurn() {
         } //if-else
 
         //give turn to the next player
-        whoseTurn = findPlayerForNextTurn();
+        startTurn();
     } //if playerMadeTheirLastMove
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleActive;
     if (initialTurns || finalTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive)}
