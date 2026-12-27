@@ -385,6 +385,13 @@ function addEventListenersForAllCards() {
             switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
         } //if mIP == chooseAction
 
+        else if (moveInProgress == "chooseSpotForDiscardedCard") {
+            moveInProgress = "chooseAction";
+            drawingPileDiv.style.backgroundColor = cardBackActive;
+            discardPileDiv.style.border = "none";
+            switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive);
+        } //if mIP == chooseSpotForDiscardedCard
+
         else if (moveInProgress == "chooseSpotForDrawnCard") {
             moveInProgress = ""; //do nothing in the meantime
             putCardOnDiscardPile(showDrawnCardDiv.innerHTML);
