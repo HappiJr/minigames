@@ -522,6 +522,7 @@ function checkForMatchingColomn(player) { //check if all three cards in one of t
             colomnArray[i].children[1].children[0].innerHTML = "";
             colomnArray[i].children[2].children[0].innerHTML = "";
             colomnArray[i].style.position = "absolute";
+            colomnArray[i].style.overflow = "hidden";
             colomnArray[i].style.width = "0%";
             colomnArray[i].style.height = "0%";
 
