@@ -186,6 +186,9 @@ function startTurn() {
     //check if the last player made their last move
     checkIfAllCardsAreTurned(whoseTurn);
 
+    //check if drawing pile is empty
+    checkIfDrawingPileIsEmpty();
+
     //reset player that was playing last round to normal
     document.getElementsByClassName("player-name")[whoseTurn].style.color = playerNameTitleInactive;
     if (initialTurns) {switchColorOfAllCardsInDeck(whoseTurn, cardBackActive, cardBackInactive)}
@@ -371,6 +374,7 @@ function addEventListenersForAllCards() {
                 showDrawnCardDiv.style.border = "solid black 3px";
                 switchColorOfAllCardsInDeck(whoseTurn, cardBackInactive, cardBackActive);
                 moveInProgress = "chooseSpotForDrawnCard";
+                checkIfDrawingPileIsEmpty();
             } //afterCardWasDrawn
         } //if moveInProgress
     }); //EventListener for drawing pile
@@ -613,4 +617,21 @@ function fillUpTheDrawingPile() {
         cardsInDiscardPile[i] = 0;
     } //for all card types
 } //fillUpTheDrawingPile
+
+function checkIfDrawingPileIsEmpty() {
+    //check if it is empty
+    let drawingPileEmpty = true;
+    for (let i = 0; i < cardsInDrawingPile.length; i++) {
+        if (cardsInDrawingPile[i] !== 0) {
+            drawingPileEmpty = false;
+        } //if there is a card of that type in the drawing pile
+    } //for all card types
+
+    if (drawingPileEmpty) {
+        fillUpTheDrawingPile();
+
+        //put the card on top of the discard pile back in the array
+        putCardOnDiscardPile(discardPileDiv.innerHTML);
+    } //if drawing pile is empty
+} //checkIfDrawingPileIsEmpty
  
